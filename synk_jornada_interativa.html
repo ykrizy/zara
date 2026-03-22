@@ -1,0 +1,1946 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Zara — Jornada do Cliente</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<style>
+:root {
+  --bg: #0a0a0b;
+  --surface: #111113;
+  --border: #1e1e22;
+  --text: #e8e6e1;
+  --muted: #6b6b72;
+  --p1: #c4a882; /* Need - warm sand */
+  --p2: #7ab8c4; /* Orientation - cool teal */
+  --p3: #9b8ec4; /* Consideration - soft violet */
+  --p4: #c47a7a; /* Decision - rose */
+  --p5: #7ac47a; /* Delivery - sage */
+  --p6: #c4b87a; /* Usage - gold */
+  --p7: #c47aab; /* Loyalty - mauve */
+  --current: var(--p1);
+  --ff-serif: 'Playfair Display', Georgia, serif;
+  --ff-sans: 'Inter', system-ui, sans-serif;
+  --radius: 6px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; font-size: 16px; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--ff-sans);
+  font-weight: 400;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+/* PROGRESS BAR */
+#progress-bar {
+  position: fixed;
+  top: 0; left: 0;
+  height: 2px;
+  width: 0%;
+  background: var(--current);
+  z-index: 1000;
+  transition: width 0.1s linear, background 0.6s ease;
+}
+
+/* STICKY NAV */
+#phase-nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(10,10,11,0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 2rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+#phase-nav::-webkit-scrollbar { display: none; }
+.phase-nav-inner {
+  display: flex;
+  gap: 0;
+  min-width: max-content;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.phase-btn {
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-family: var(--ff-sans);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 1rem 1.25rem;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: color 0.3s, border-color 0.3s;
+  white-space: nowrap;
+}
+.phase-btn:hover { color: var(--text); }
+.phase-btn.active {
+  color: var(--text);
+  border-bottom-color: var(--current);
+}
+
+/* HERO */
+#hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 8rem 2rem 6rem;
+  position: relative;
+  overflow: hidden;
+}
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 60% 40% at 50% 0%, rgba(196,168,130,0.08) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 60% at 20% 80%, rgba(154,126,196,0.05) 0%, transparent 60%);
+  pointer-events: none;
+}
+.hero-eyebrow {
+  font-family: var(--ff-sans);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 1.5rem;
+}
+.hero-title {
+  font-family: var(--ff-serif);
+  font-size: clamp(2.8rem, 7vw, 5.5rem);
+  font-weight: 700;
+  line-height: 1.1;
+  margin-bottom: 1.5rem;
+  max-width: 700px;
+}
+.hero-title em {
+  font-style: italic;
+  color: var(--p1);
+}
+.hero-sub {
+  font-size: 1.05rem;
+  color: var(--muted);
+  max-width: 540px;
+  line-height: 1.7;
+  margin-bottom: 4rem;
+}
+.hero-stats {
+  display: flex;
+  gap: 4rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.hero-stat-num {
+  font-family: var(--ff-serif);
+  font-size: 3rem;
+  font-weight: 700;
+  color: var(--p1);
+  line-height: 1;
+}
+.hero-stat-label {
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-top: 0.4rem;
+}
+.scroll-cue {
+  position: absolute;
+  bottom: 2.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  animation: cue-pulse 2s ease-in-out infinite;
+}
+.scroll-cue svg { opacity: 0.4; }
+@keyframes cue-pulse {
+  0%, 100% { opacity: 0.5; transform: translateX(-50%) translateY(0); }
+  50% { opacity: 1; transform: translateX(-50%) translateY(6px); }
+}
+
+/* SECTION LAYOUT */
+.phase-section {
+  padding: 7rem 2rem;
+  border-bottom: 1px solid var(--border);
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.phase-header {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2rem;
+  align-items: start;
+  margin-bottom: 4rem;
+}
+.phase-num {
+  font-family: var(--ff-serif);
+  font-size: 5rem;
+  font-weight: 700;
+  color: var(--current);
+  opacity: 0.25;
+  line-height: 1;
+  min-width: 5rem;
+  text-align: right;
+}
+.phase-info {}
+.phase-tag {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--current);
+  margin-bottom: 0.6rem;
+}
+.phase-name {
+  font-family: var(--ff-serif);
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 700;
+  line-height: 1.15;
+  margin-bottom: 1rem;
+}
+.phase-name em { font-style: italic; color: var(--current); }
+.phase-desc {
+  font-size: 1rem;
+  color: var(--muted);
+  max-width: 600px;
+  line-height: 1.75;
+}
+.phase-meta {
+  display: flex;
+  gap: 2rem;
+  flex-wrap: wrap;
+  margin-top: 1.5rem;
+}
+.meta-chip {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 0.3rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 50px;
+}
+.meta-chip span { color: var(--current); }
+
+/* TOUCHPOINTS GRID */
+.touchpoints-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 1rem;
+}
+
+/* ACCORDION */
+.tp-item {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--surface);
+  transition: border-color 0.3s;
+}
+.tp-item:hover { border-color: var(--current); }
+.tp-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
+  cursor: pointer;
+  user-select: none;
+  background: none;
+  border: none;
+  width: 100%;
+  text-align: left;
+  color: var(--text);
+}
+.tp-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  flex-shrink: 0;
+  background: color-mix(in srgb, var(--current) 12%, transparent);
+  color: var(--current);
+}
+.tp-title-wrap { flex: 1; min-width: 0; }
+.tp-channel {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--current);
+  margin-bottom: 0.2rem;
+}
+.tp-title {
+  font-family: var(--ff-serif);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.tp-arrow {
+  color: var(--muted);
+  transition: transform 0.3s;
+  flex-shrink: 0;
+}
+.tp-item.open .tp-arrow { transform: rotate(180deg); }
+.tp-body {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.4s cubic-bezier(0.4,0,0.2,1);
+}
+.tp-item.open .tp-body { max-height: 500px; }
+.tp-content {
+  padding: 0 1.5rem 1.5rem;
+  border-top: 1px solid var(--border);
+}
+.tp-content p {
+  font-size: 0.9rem;
+  color: var(--muted);
+  line-height: 1.75;
+  margin-bottom: 1rem;
+  padding-top: 1rem;
+}
+.tp-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.tp-tag {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  padding: 0.2rem 0.6rem;
+  border-radius: 50px;
+  background: color-mix(in srgb, var(--current) 10%, transparent);
+  color: var(--current);
+  border: 1px solid color-mix(in srgb, var(--current) 25%, transparent);
+}
+
+/* JOURNEY MAP */
+#mapa {
+  padding: 7rem 2rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+.mapa-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.section-eyebrow {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 0.75rem;
+}
+.section-title {
+  font-family: var(--ff-serif);
+  font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+  font-weight: 700;
+  margin-bottom: 0.75rem;
+}
+.section-sub {
+  font-size: 0.95rem;
+  color: var(--muted);
+  max-width: 540px;
+  line-height: 1.7;
+  margin-bottom: 3rem;
+}
+.map-table-wrap { overflow-x: auto; }
+.map-table {
+  width: 100%;
+  min-width: 900px;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+.map-table th {
+  text-align: left;
+  padding: 0.75rem 1rem;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+  white-space: nowrap;
+}
+.map-table td {
+  padding: 1rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+  color: #b0aea9;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+.map-table tr:hover td { background: rgba(255,255,255,0.02); }
+.map-phase-cell {
+  font-family: var(--ff-serif);
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+.emotion-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.emotion-fill {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--muted);
+  flex: 1;
+  max-width: 80px;
+}
+.emotion-label { font-size: 0.8rem; color: var(--muted); }
+
+/* CONCLUSIONS */
+#conclusoes {
+  padding: 7rem 2rem;
+  border-bottom: 1px solid var(--border);
+}
+.conclusoes-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.insights-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1.5rem;
+  margin-top: 3rem;
+}
+.insight-card {
+  padding: 2rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  position: relative;
+  overflow: hidden;
+}
+.insight-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--accent, var(--p1));
+}
+.insight-num {
+  font-family: var(--ff-serif);
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: var(--accent, var(--p1));
+  opacity: 0.3;
+  line-height: 1;
+  margin-bottom: 0.75rem;
+}
+.insight-title {
+  font-family: var(--ff-serif);
+  font-size: 1.15rem;
+  font-weight: 600;
+  margin-bottom: 0.75rem;
+  line-height: 1.3;
+}
+.insight-body {
+  font-size: 0.875rem;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+/* FOOTER */
+footer {
+  padding: 4rem 2rem;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.8rem;
+  border-top: 1px solid var(--border);
+}
+footer strong { color: var(--text); font-style: italic; font-family: var(--ff-serif); }
+
+/* FADE IN ANIMATION */
+.fade-in {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.fade-in.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* MOBILE */
+@media (max-width: 640px) {
+  .phase-header { grid-template-columns: 1fr; }
+  .phase-num { font-size: 3rem; }
+  .hero-stats { gap: 2.5rem; }
+  .touchpoints-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div id="progress-bar"></div>
+
+<!-- STICKY PHASE NAV -->
+<nav id="phase-nav" aria-label="Fases da jornada">
+  <div class="phase-nav-inner">
+    <button class="phase-btn active" data-phase="1" onclick="scrollToPhase(1)">01 · Necessidade</button>
+    <button class="phase-btn" data-phase="2" onclick="scrollToPhase(2)">02 · Orientação</button>
+    <button class="phase-btn" data-phase="3" onclick="scrollToPhase(3)">03 · Consideração</button>
+    <button class="phase-btn" data-phase="4" onclick="scrollToPhase(4)">04 · Decisão</button>
+    <button class="phase-btn" data-phase="5" onclick="scrollToPhase(5)">05 · Entrega</button>
+    <button class="phase-btn" data-phase="6" onclick="scrollToPhase(6)">06 · Utilização</button>
+    <button class="phase-btn" data-phase="7" onclick="scrollToPhase(7)">07 · Fidelização</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <p class="hero-eyebrow">Análise Editorial · Zara · Grupo Inditex</p>
+  <h1 class="hero-title">A <em>Jornada</em> do Cliente Zara</h1>
+  <p class="hero-sub">Uma análise detalhada das sete fases que definem a experiência de compra da marca mais rápida do mundo — do impulso inicial à fidelização duradoura.</p>
+  <div class="hero-stats">
+    <div>
+      <div class="hero-stat-num" data-count="7">0</div>
+      <div class="hero-stat-label">Fases</div>
+    </div>
+    <div>
+      <div class="hero-stat-num" data-count="49">0</div>
+      <div class="hero-stat-label">Pontos de Contacto</div>
+    </div>
+    <div>
+      <div class="hero-stat-num" data-count="96">0</div>
+      <div class="hero-stat-label">Países com presença</div>
+    </div>
+  </div>
+  <div class="scroll-cue" aria-hidden="true">
+    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+    Explorar
+  </div>
+</section>
+
+<!-- PHASE 1: NECESSIDADE -->
+<section id="phase-1" class="phase-section" data-phase="1" style="--current: var(--p1)">
+  <div class="phase-header fade-in">
+    <div class="phase-num">01</div>
+    <div class="phase-info">
+      <div class="phase-tag">Fase 1 · Necessidade</div>
+      <h2 class="phase-name">O <em>Impulso</em> Inicial</h2>
+      <p class="phase-desc">O cliente reconhece uma necessidade de moda — seja por influência social, mudança de estação, ou simplesmente o desejo de renovar o guarda-roupa. Este é o momento em que a Zara começa a surgir como solução no horizonte mental do consumidor.</p>
+      <div class="phase-meta">
+        <span class="meta-chip">Duração: <span>1–7 dias</span></span>
+        <span class="meta-chip">Emoção predominante: <span>Curiosidade</span></span>
+        <span class="meta-chip">Canal principal: <span>Redes Sociais</span></span>
+      </div>
+    </div>
+  </div>
+  <div class="touchpoints-grid fade-in">
+
+    <div class="tp-item">
+      <button class="tp-header" onclick="toggleTp(this)">
+        <div class="tp-icon">📱</div>
+        <div class="tp-title-wrap">
+          <div class="tp-channel">Instagram / TikTok</div>
+          <div class="tp-title">Conteúdo orgânico de tendências</div>
+        </div>
+        <svg class="tp-arrow" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="tp-body">
+        <div class="tp-content">
+          <p>O algoritmo das redes sociais apresenta conteúdo visual de tendências de moda ao utilizador, muitas vezes sem intenção deliberada de compra. Publicações de criadores de conteúdo, reels de styling e unboxings são os principais gatilhos. A Zara mantém uma presença visual altamente curada, com fotografia editorial que eleva a perceção da marca.</p>
+          <div class="tp-tags">
+            <span class="tp-tag">Descoberta passiva</span>
+            <span class="tp-tag">Algoritmo</span>
+            <span class="tp-tag">Conteúdo viral</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tp-item">
+      <button class="tp-header" onclick="toggleTp(this)">
+        <div class="tp-icon">👥</div>
+        <div class="tp-title-wrap">
+          <div class="tp-channel">Influência Social</div>
+          <div class="tp-title">Referência por pares e amigos</div>
+        </div>
+        <svg class="tp-arrow" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="tp-body">
+        <div class="tp-content">
+          <p>Um amigo, colega ou familiar surge com uma peça nova da Zara, despertando interesse imediato. O efeito de "quero também" é um dos motores mais poderosos da marca — especialmente entre grupos etários dos 18 aos 35 anos. A visibilidade nas ruas e nos espaços sociais funciona como publicidade gratuita e altamente credível.</p>
+          <div class="tp-tags">
+            <span class="tp-tag">Prova social</span>
+            <span class="tp-tag">Word-of-mouth</span>
+            <span class="tp-tag">Efeito de grupo</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tp-item">
+      <button class="tp-header" onclick="toggleTp(this)">
+        <div class="tp-icon">🗓️</div>
+        <div class="tp-title-wrap">
+          <div class="tp-channel">Contexto Sazonal</div>
+          <div class="tp-title">Mudança de estação ou evento</div>
+        </div>
+        <svg class="tp-arrow" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="tp-body">
+        <div class="tp-content">
+          <p>A chegada do outono, uma viagem planeada, uma entrevista de emprego ou uma celebração funciona como catalisador direto. Estes momentos de transição de vida são altamente previsíveis e a Zara está otimizada para os capturar através de campanhas sazonais, coleções temáticas e comunicação contextual nas newsletters e redes sociais.</p>
+          <div class="tp-tags">
+            <span class="tp-tag">Sazonalidade</span>
+            <span class="tp-tag">Life events</span>
+            <span class="tp-tag">Contextual trigger</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tp-item">
+      <button class="tp-header" onclick="toggleTp(this)">
+        <div class="tp-icon">📰</div>
+        <div class="tp-title-wrap">
+          <div class="tp-channel">Media & Editorial</div>
+          <div class="tp-title">Cobertura de tendências na imprensa</div>
+        </div>
+        <svg class="tp-arrow" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="tp-body">
+        <div class="tp-content">
+          <p>Revistas de moda online (Vogue, Harper's Bazaar, NiT em Portugal) e blogues de estilo frequentemente destacam peças Zara como alternativas acessíveis a tendências de luxo. Este "halo de luxo" reforça a perceção de valor e credibilidade junto de consumidores mais sofisticados.</p>
+          <div class="tp-tags">
+            <span class="tp-tag">PR editorial</span>
+            <span class="tp-tag">Halo do luxo</span>
+            <span class="tp-tag">Credibilidade</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tp-item">
+      <button class="tp-header" onclick="toggleTp(this)">
+        <div class="tp-icon">🏪</div>
+        <div class="tp-title-wrap">
+          <div class="tp-channel">Loja Física (passagem)</div>
+          <div class="tp-title">Montra e visibilidade urbana</div>
+        </div>
+        <svg class="tp-arrow" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="tp-body">
+        <div class="tp-content">
+          <p>Passar diante de uma loja Zara — especialmente nas localizações premium em centros comerciais ou ruas principais — é em si um ponto de contacto de necessidade. As montras são renovadas com frequência semanal, criando um impulso visual de novidade constante que ativa o desejo mesmo sem intenção de compra.</p>
+          <div class="tp-tags">
+            <span class="tp-tag">Visual merchandising</span>
+            <span class="tp-tag">Localização premium</span>
+            <span class="tp-tag">Impulso</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tp-item">
+      <button class="tp-header" onclick="toggleTp(this)">
+        <div class="tp-icon">✉️</div>
+        <div class="tp-title-wrap">
+          <div class="tp-channel">Email / Push</div>
+          <div class="tp-title">Newsletter de nova coleção</div>
+        </div>
+        <svg class="tp-arrow" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="tp-body">
+        <div class="tp-content">
+          <p>Para utilizadores já registados, o email de "nova chegada" ou notificação push da app é frequentemente o gatilho inicial de uma nova jornada de compra. A Zara envia comunicações minimais e de alto impacto visual, com imagens editoriais que incitam à visita ao site ou à loja. A frequência calibrada evita fadiga de comunicação.</p>
+          <div class="tp-tags">
+            <span class="tp-tag">CRM</span>
+            <span class="tp-tag">Re-engagement</span>
+            <span class="tp-tag">Nova chegada</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tp-item">
+      <button class="tp-header" onclick="toggleTp(this)">
+        <div class="tp-icon">🔁</div>
+        <div class="tp-title-wrap">
+          <div class="tp-channel">Retargeting Digital</div>
+          <div class="tp-title">Anúncio após visita prévia</div>
+        </div>
+        <svg class="tp-arrow" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="tp-body">
+        <div class="tp-content">
+          <p>Para utilizadores que visitaram o site ou app anteriormente, os anúncios de retargeting reativam a necessidade latente com conteúdo personalizado. A Zara utiliza dados de comportamento de navegação para apresentar peças similares ou complementares às visualizadas, com uma abordagem visual coerente com a identidade editorial da marca.</p>
+          <div class="tp-tags">
+            <span class="tp-tag">Retargeting</span>
+            <span class="tp-tag">Personalização</span>
+            <span class="tp-tag">Pixel tracking</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- PHASE 2: ORIENTAÇÃO -->
+<section id="phase-2" class="phase-section" data-phase="2" style="--current: var(--p2)">
+  <div class="phase-header fade-in">
+    <div class="phase-num">02</div>
+    <div class="phase-info">
+      <div class="phase-tag">Fase 2 · Orientação</div>
+      <h2 class="phase-name">A <em>Pesquisa</em> Ativa</h2>
+      <p class="phase-desc">O cliente inicia a exploração ativa — navega no site, percorre a app, visita a loja para se inspirar. É a fase de formação de preferências e de triagem das opções disponíveis. A Zara compete aqui com a rapidez e novidade do seu catálogo.</p>
+      <div class="phase-meta">
+        <span class="meta-chip">Duração: <span>1–3 dias</span></span>
+        <span class="meta-chip">Emoção predominante: <span>Excitação</span></span>
+        <span class="meta-chip">Canal principal: <span>App / Website</span></span>
+      </div>
+    </div>
+  </div>
+  <div class="touchpoints-grid fade-in">
+
+    <div class="tp-item">
+      <button class="tp-header" onclick="toggleTp(this)">
+        <div class="tp-icon">🌐</div>
+        <div class="tp-title-wrap">
+          <div class="tp-channel">Website / App</div>
+          <div class="tp-title">Navegação no catálogo online</div>
+        </div>
+        <svg class="tp-arrow" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="tp-body">
+        <div class="tp-content">
+          <p>A app e o site da Zara são desenhados para promover a descoberta — categorias amplas, filtros por cor e tipo, e a secção "Novidades" com atualização semanal criam um ambiente de exploração contínua. A interface é deliberadamente orientada à navegação visual, com imagens de alta qualidade e look-books integrados no produto.</p>
+          <div class="tp-tags">
+            <span class="tp-tag">UX de descoberta</span>
+            <span class="tp-tag">Catálogo visual</span>
+            <span class="tp-tag">Novidades semanais</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tp-item">
+      <button class="tp-header" onclick="toggleTp(this)">
+        <div class="tp-icon">🏬</div>
+        <div class="tp-title-wrap">
+          <div class="tp-channel">Loja Física</div>
+          <div class="tp-title">Browsing presencial</div>
+        </div>
+        <svg class="tp-arrow" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="tp-body">
+        <div class="tp-content">
+          <p>A experiência de loja é cuidadosamente orquestrada: música ambiente de ritmo médio, temperatura controlada, iluminação que valoriza as peças e organização por coleção em vez de por categoria. O espaço é desenhado para maximizar o tempo de permanência e a exposição a peças que o cliente não procurava inicialmente. Os manequins estão sempre estilizados com looks completos.</p>
+          <div class="tp-tags">
+            <span class="tp-tag">Atmospherics</span>
+            <span class="tp-tag">Visual merchandising</span>
+            <span class="tp-tag">Dwell time</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tp-item">
+      <button class="tp-header" onclick="toggleTp(this)">
+        <div class="tp-icon">🔍</div>
+        <div class="tp-title-wrap">
+          <div class="tp-channel">Pesquisa Google</div>
+          <div class="tp-title">"Zara nova coleção outono"</div>
+        </div>
+        <svg class="tp-arrow" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="tp-body">
+        <div class="tp-content">
+          <p>A pesquisa orgânica é um canal importante — o domínio SEO da Zara captura intenções de pesquisa relacionadas com tendências ("casaco camelo 2024", "vestido midi outono"). A marca investe em SEO semântico e em conteúdo de tendências que posiciona as páginas de produto nos resultados. A presença em Google Shopping complementa a busca orgânica.</p>
+          <div class="tp-tags">
+            <span class="tp-tag">SEO orgânico</span>
+            <span class="tp-tag">Google Shopping</span>
+            <span class="tp-tag">Intenção de pesquisa</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tp-item">
+      <button class="tp-header" onclick="toggleTp(this)">
+        <div class="tp-icon">🎥</div>
+        <div class="tp-title-wrap">
+          <div class="tp-channel">YouTube / TikTok</div>
+          <div class="tp-title">Hauls e vídeos de tryOn</div>
+        </div>
+        <svg class="tp-arrow" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="tp-body">
+        <div class="tp-content">
+          <p>Os vídeos de "Zara haul" e "try-on" são um dos formatos mais consumidos na pesquisa de orientação. Criadores de conteúdo mostram peças em contexto real, com diferentes tipos de corpo e estilos de vida, oferecendo uma perspetiva mais autêntica do que as fotografias de produto. Estes vídeos frequentemente superam o conteúdo oficial da marca em credibilidade percebida.</p>
+          <div class="tp-tags">
+            <span class="tp-tag">UGC</span>
+            <span class="tp-tag">Try-on haul</span>
+            <span class="tp-tag">Social proof</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tp-item">
+      <button class="tp-header" onclick="toggleTp(this)">
+        <div class="tp-icon">📌</div>
+        <div class="tp-title-wrap">
+          <div class="tp-channel">Pinterest</div>
+          <div class="tp-title">Boards de inspiração de estilo</div>
+        </div>
+        <svg class="tp-arrow" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="tp-body">
+        <div class="tp-content">
+          <p>Pinterest é uma plataforma de descoberta de moda com alta intenção comercial. Utilizadores que criam boards de "outono outfits" ou "office style" frequentemente encontram peças Zara através de pins orgânicos e catálogo de produtos integrado. A integração Shopping do Pinterest permite compra direta a partir de pins, encurtando o caminho da inspiração à conversão.</p>
+          <div class="tp-tags">
+            <span class="tp-tag">Inspiração</span>
+            <span class="tp-tag">Alta intenção</span>
+            <span class="tp-tag">Pinterest Shopping</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tp-item">
+      <button class="tp-header" onclick="toggleTp(this)">
+        <div class="tp-icon">🤳</div>
+        <div class="tp-title-wrap">
+          <div class="tp-channel">Instagram Stories/Reels</div>
+          <div class="tp-title">Conteúdo de styling da marca</div>
+        </div>
+        <svg class="tp-arrow" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="tp-body">
+        <div class="tp-content">
+          <p>O Instagram oficial da Zara (@zara, 60M+ seguidores) apresenta conteúdo editorial de alta qualidade com link direto para produto via tag de compra. Os reels de styling mostram como combinar peças em looks completos, reduzindo a incerteza do cliente sobre como usar cada peça. Os Stories com "Ver produto" têm taxa de clique elevada no segmento 18-35 anos.</p>
+          <div class="tp-tags">
+            <span class="tp-tag">Instagram Shopping</span>
+            <span class="tp-tag">Styling content</span>
+            <span class="tp-tag">60M seguidores</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tp-item">
+      <button class="tp-header" onclick="toggleTp(this)">
+        <div class="tp-icon">💬</div>
+        <div class="tp-title-wrap">
+          <div class="tp-channel">Comunidades Online</div>
+          <div class="tp-title">Reddit, grupos Facebook, fóruns</div>
+        </div>
+        <svg class="tp-arrow" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="tp-body">
+        <div class="tp-content">
+          <p>Comunidades como r/femalefashionadvice ou grupos de Facebook de moda em Portugal geram discussões orgânicas sobre peças Zara — recomendações, avisos de stock, alertas de saldo. Este conteúdo de comunidade é extremamente credível por ser não-patrocinado e é consultado ativamente na fase de orientação por compradores mais deliberados.</p>
+          <div class="tp-tags">
+            <span class="tp-tag">Comunidade</span>
+            <span class="tp-tag">Peer review</span>
+            <span class="tp-tag">Alerta de stock</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- PHASE 3: CONSIDERAÇÃO -->
+<section id="phase-3" class="phase-section" data-phase="3" style="--current: var(--p3)">
+  <div class="phase-header fade-in">
+    <div class="phase-num">03</div>
+    <div class="phase-info">
+      <div class="phase-tag">Fase 3 · Consideração</div>
+      <h2 class="phase-name">A <em>Avaliação</em> Criteriosa</h2>
+      <p class="phase-desc">O cliente já identificou peças de interesse e entra numa fase de avaliação mais racional — analisa materiais, ajustes, alternativas e preço. A ansiedade de "será que vale a pena?" é dominante. A Zara responde com informação de produto rica e urgência de stock limitado.</p>
+      <div class="phase-meta">
+        <span class="meta-chip">Duração: <span>horas a 2 dias</span></span>
+        <span class="meta-chip">Emoção predominante: <span>Ansiedade / Desejo</span></span>
+        <span class="meta-chip">Canal principal: <span>App + Loja</span></span>
+      </div>
+    </div>
+  </div>
+  <div class="touchpoints-grid fade-in">
+
+    <div class="tp-item">
+      <button class="tp-header" onclick="toggleTp(this)">
+        <div class="tp-icon">📄</div>
+        <div class="tp-title-wrap">
+          <div class="tp-channel">Página de Produto</div>
+          <div class="tp-title">Detalhes de composição e medidas</div>
+        </div>
+        <svg class="tp-arrow" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="tp-body">
+        <div class="tp-content">
+          <p>A página de produto da Zara inclui múltiplas fotografias editoriais, informação de composição de materiais, guia de tamanhos com medidas específicas e indicação de disponibilidade por tamanho nas lojas próximas. A funcionalidade "Ver nos modelos" mostra a mesma peça em diferentes alturas, reduzindo a incerteza sobre o ajuste.</p>
+          <div class="tp-tags">
+            <span class="tp-tag">Transparência de produto</span>
+            <span class="tp-tag">Guia de tamanhos</span>
+            <span class="tp-tag">Disponibilidade local</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tp-item">
+      <button class="tp-header" onclick="toggleTp(this)">
+        <div class="tp-icon">⚡</div>
+        <div class="tp-title-wrap">
+          <div class="tp-channel">Stock Limitado</div>
+          <div class="tp-title">Indicador de "poucas unidades"</div>
+        </div>
+        <svg class="tp-arrow" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="tp-body">
+        <div class="tp-content">
+          <p>A Zara utiliza deliberadamente o modelo de escassez — as coleções têm tiragem limitada e não são reabastecidas. A indicação de "últimas unidades" ou tamanhos esgotados na página de produto cria urgência genuína que acelera a decisão. Este modelo é um pilar da identidade da marca e um motor comprovado de conversão.</p>
+          <div class="tp-tags">
+            <span class="tp-tag">Escassez</span>
+            <span class="tp-tag">FOMO</span>
+            <span class="tp-tag">Urgência real</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tp-item">
+      <button class="tp-header" onclick="toggleTp(this)">
+        <div class="tp-icon">👗</div>
+        <div class="tp-title-wrap">
+          <div class="tp-channel">Cabine de Prova</div>
+          <div class="tp-title">Experimentação física da peça</div>
+        </div>
+        <svg class="tp-arrow" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="tp-body">
+        <div class="tp-content">
+          <p>A cabine de prova é o ponto de consideração mais poderoso — elimina toda a incerteza sobre ajuste e caimento. As cabines Zara são espaçosas, com boa iluminação e espelhos de corpo inteiro. O sistema de pedido de tamanhos via QR code em algumas lojas permite solicitar peças sem sair da cabine, reduzindo a fricção. A taxa de conversão de cabine para compra é significativamente superior à média digital.</p>
+          <div class="tp-tags">
+            <span class="tp-tag">Experiência física</span>
+            <span class="tp-tag">Zero incerteza</span>
+            <span class="tp-tag">Alta conversão</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tp-item">
+      <button class="tp-header" onclick="toggleTp(this)">
+        <div class="tp-icon">⭐</div>
+        <div class="tp-title-wrap">
+          <div class="tp-channel">Avaliações e Reviews</div>
+          <div class="tp-title">Opiniões de outros compradores</div>
+        </div>
+        <svg class="tp-arrow" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="tp-body">
+        <div class="tp-content">
+          <p>A Zara integrou recentemente avaliações de clientes na app — um passo importante para reduzir a ansiedade de compra online. Reviews com fotos de clientes reais, comentários sobre ajuste ("comprei M, uso normalmente S, ficou bem") e avaliações de qualidade de tecido são os mais consultados. A confiança gerada por reviews autênticos supera a comunicação de marca.</p>
+          <div class="tp-tags">
+            <span class="tp-tag">User reviews</span>
+            <span class="tp-tag">Redução de ansiedade</span>
+            <span class="tp-tag">Fotos de clientes</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tp-item">
+      <button class="tp-header" onclick="toggleTp(this)">
+        <div class="tp-icon">💰</div>
+        <div class="tp-title-wrap">
+          <div class="tp-channel">Comparação de Preço</div>
+          <div class="tp-title">Avaliação custo-benefício</div>
+        </div>
+        <svg class="tp-arrow" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="tp-body">
+        <div class="tp-content">
+          <p>O cliente avalia a proposta de valor — a Zara posiciona-se no "sweet spot" de qualidade percebida vs. preço. O cliente compara inconscientemente com alternativas de fast fashion (H&M, Primark — mais baratas mas qualidade inferior) e marcas de gama média (Mango, COS — mais caras). A Zara apresenta-se como a opção de maior credibilidade a preço acessível.</p>
+          <div class="tp-tags">
+            <span class="tp-tag">Value proposition</span>
+            <span class="tp-tag">Posicionamento</span>
+            <span class="tp-tag">Comparação mental</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tp-item">
+      <button class="tp-header" onclick="toggleTp(this)">
+        <div class="tp-icon">🔄</div>
+        <div class="tp-title-wrap">
+          <div class="tp-channel">Política de Troca</div>
+          <div class="tp-title">Segurança na decisão de compra</div>
+        </div>
+        <svg class="tp-arrow" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="tp-body">
+        <div class="tp-content">
+          <p>A política de devoluções e trocas da Zara (30 dias em loja, 30 dias online) é um redutor de risco fundamental. O cliente sabe que se a peça não servir em casa pode devolver, o que diminui a barreira psicológica da compra. As compras online podem ser devolvidas em loja, aproveitando para nova visita — o que tem valor adicional para a marca.</p>
+          <div class="tp-tags">
+            <span class="tp-tag">Redução de risco</span>
+            <span class="tp-tag">30 dias</span>
+            <span class="tp-tag">Omnicanal</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tp-item">
+      <button class="tp-header" onclick="toggleTp(this)">
+        <div class="tp-icon">📲</div>
+        <div class="tp-title-wrap">
+          <div class="tp-channel">App — Wishlist</div>
+          <div class="tp-title">Lista de desejos e alertas</div>
+        </div>
+        <svg class="tp-arrow" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="tp-body">
+        <div class="tp-content">
+          <p>A funcionalidade de wishlist da app permite ao cliente guardar peças durante a fase de consideração e receber notificações quando o preço baixa (saldo) ou quando restam poucas unidades. Esta ferramenta transforma a indecisão em intenção registada — a Zara passa a ter dados de procura futura e pode ativar o cliente no momento certo com comunicação personalizada.</p>
+          <div class="tp-tags">
+            <span class="tp-tag">Wishlist</span>
+            <span class="tp-tag">Notificação de preço</span>
+            <span class="tp-tag">Dados de intenção</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- PHASE 4: DECISÃO -->
+<section id="phase-4" class="phase-section" data-phase="4" style="--current: var(--p4)">
+  <div class="phase-header fade-in">
+    <div class="phase-num">04</div>
+    <div class="phase-info">
+      <div class="phase-tag">Fase 4 · Decisão</div>
+      <h2 class="phase-name">O Momento da <em>Compra</em></h2>
+      <p class="phase-desc">O cliente decide e age — adiciona ao cesto, avança para o checkout, paga. É o momento de máxima intenção e mínima tolerância para fricção. A Zara investe fortemente na redução de barreiras na compra online e na fluidez do processo de pagamento em loja.</p>
+      <div class="phase-meta">
+        <span class="meta-chip">Duração: <span>minutos</span></span>
+        <span class="meta-chip">Emoção predominante: <span>Excitação / Alívio</span></span>
+        <span class="meta-chip">Canal principal: <span>App / Caixa</span></span>
+      </div>
+    </div>
+  </div>
+  <div class="touchpoints-grid fade-in">
+
+    <div class="tp-item">
+      <button class="tp-header" onclick="toggleTp(this)">
+        <div class="tp-icon">🛒</div>
+        <div class="tp-title-wrap">
+          <div class="tp-channel">Checkout Online</div>
+          <div class="tp-title">Processo de compra na app/site</div>
+        </div>
+        <svg class="tp-arrow" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="tp-body">
+        <div class="tp-content">
+          <p>O checkout da Zara é otimizado para velocidade — compra em 1 clique para utilizadores com dados guardados, Apple Pay e Google Pay integrados, endereços guardados e seleção de ponto de recolha no mapa. A taxa de abandono de cesto é monitorizada continuamente e o flow é simplificado ao mínimo de passos. O email de confirmação é imediato e visualmente consistente.</p>
+          <div class="tp-tags">
+            <span class="tp-tag">1-click checkout</span>
+            <span class="tp-tag">Wallet payments</span>
+            <span class="tp-tag">Mínima fricção</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tp-item">
+      <button class="tp-header" onclick="toggleTp(this)">
+        <div class="tp-icon">💳</div>
+        <div class="tp-title-wrap">
+          <div class="tp-channel">Caixa Física</div>
+          <div class="tp-title">Experiência de pagamento em loja</div>
+        </div>
+        <svg class="tp-arrow" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="tp-body">
+        <div class="tp-content">
+          <p>O processo de caixa em loja é eficiente e discreto — filas geridas, pagamento contactless, opção de recibo digital. O assistente de caixa oferece o programa de fidelidade e a app se o cliente não tiver. Em lojas premium, o sistema de Self-Checkout reduz o tempo de espera. A embalagem (saco de papel preto com logótipo branco) é consistente com a identidade premium da marca.</p>
+          <div class="tp-tags">
+            <span class="tp-tag">Self-checkout</span>
+            <span class="tp-tag">Contactless</span>
+            <span class="tp-tag">Embalagem premium</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tp-item">
+      <button class="tp-header" onclick="toggleTp(this)">
+        <div class="tp-icon">📦</div>
+        <div class="tp-title-wrap">
+          <div class="tp-channel">Opções de Entrega</div>
+          <div class="tp-title">Flexibilidade de recepção</div>
+        </div>
+        <svg class="tp-arrow" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="tp-body">
+        <div class="tp-content">
+          <p>A Zara oferece entrega ao domicílio (standard e express), click & collect em loja e recolha em pontos Inpost. A entrega expressa em 24 horas em centros urbanos é uma vantagem competitiva significativa. A transparência de datas de entrega no checkout reduz a incerteza e o abandono. Em Portugal, a parceria com CTT garante cobertura nacional.</p>
+          <div class="tp-tags">
+            <span class="tp-tag">Click & collect</span>
+            <span class="tp-tag">Entrega 24h</span>
+            <span class="tp-tag">Flexibilidade</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tp-item">
+      <button class="tp-header" onclick="toggleTp(this)">
+        <div class="tp-icon">🎁</div>
+        <div class="tp-title-wrap">
+          <div class="tp-channel">Upsell / Cross-sell</div>
+          <div class="tp-title">"Completa o look"</div>
+        </div>
+        <svg class="tp-arrow" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="tp-body">
+        <div class="tp-content">
+          <p>A funcionalidade "Completa o look" na página de produto sugere peças complementares estilizadas em conjunto. No checkout, são sugeridos acessórios ou peças de baixo preço que compõem o outfit. Em loja, os manequins estilizados e a organização por look incentivam a compra de múltiplas peças. O valor médio de cesto da Zara beneficia significativamente destas táticas.</p>
+          <div class="tp-tags">
+            <span class="tp-tag">Completa o look</span>
+            <span class="tp-tag">Cross-sell</span>
+            <span class="tp-tag">AOV</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tp-item">
+      <button class="tp-header" onclick="toggleTp(this)">
+        <div class="tp-icon">🔐</div>
+        <div class="tp-title-wrap">
+          <div class="tp-channel">Conta / Login</div>
+          <div class="tp-title">Criação ou login na conta Zara</div>
+        </div>
+        <svg class="tp-arrow" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="tp-body">
+        <div class="tp-content">
+          <p>O login ou criação de conta durante o checkout é incentivado mas não obrigatório. A Zara simplificou o registo com autenticação social (Google, Apple). Uma vez registado, o cliente desbloqueia histórico de compras, devolução simplificada e acesso antecipado a saldos. A conta é o eixo de toda a estratégia de dados e personalização futura.</p>
+          <div class="tp-tags">
+            <span class="tp-tag">Social auth</span>
+            <span class="tp-tag">Dados first-party</span>
+            <span class="tp-tag">Incentivo de registo</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tp-item">
+      <button class="tp-header" onclick="toggleTp(this)">
+        <div class="tp-icon">📧</div>
+        <div class="tp-title-wrap">
+          <div class="tp-channel">Email de Confirmação</div>
+          <div class="tp-title">Confirmação imediata de pedido</div>
+        </div>
+        <svg class="tp-arrow" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="tp-body">
+        <div class="tp-content">
+          <p>O email de confirmação de pedido é enviado instantaneamente e inclui resumo visual das peças compradas, data de entrega estimada, número de encomenda e link de rastreamento. O design é clean e consistente com a identidade editorial da marca. Este email tem taxas de abertura muito elevadas (média industria: 60-70%) e é um ponto de contacto de elevada relevância.</p>
+          <div class="tp-tags">
+            <span class="tp-tag">Email transacional</span>
+            <span class="tp-tag">Rastreamento</span>
+            <span class="tp-tag">Alta abertura</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tp-item">
+      <button class="tp-header" onclick="toggleTp(this)">
+        <div class="tp-icon">💸</div>
+        <div class="tp-title-wrap">
+          <div class="tp-channel">Saldo / Promoções</div>
+          <div class="tp-title">Compra durante período de saldo</div>
+        </div>
+        <svg class="tp-arrow" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="tp-body">
+        <div class="tp-content">
+          <p>Os saldos de janeiro e julho são momentos de pico de vendas para a Zara — o cliente que hesitou durante a época normal encontra oportunidade de compra com desconto de 30-50%. O acesso antecipado ao saldo online para membros registados é um incentivo poderoso ao registo. A comunicação de saldo é feita por email, push e redes sociais com countdown de urgência.</p>
+          <div class="tp-tags">
+            <span class="tp-tag">Saldo Jan/Jul</span>
+            <span class="tp-tag">Acesso antecipado</span>
+            <span class="tp-tag">Urgência</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- PHASE 5: ENTREGA -->
+<section id="phase-5" class="phase-section" data-phase="5" style="--current: var(--p5)">
+  <div class="phase-header fade-in">
+    <div class="phase-num">05</div>
+    <div class="phase-info">
+      <div class="phase-tag">Fase 5 · Entrega</div>
+      <h2 class="phase-name">A <em>Antecipação</em> e Receção</h2>
+      <p class="phase-desc">Entre a compra e a posse física da peça existe uma janela emocional crítica de antecipação. A Zara gere esta fase com comunicação proativa de rastreamento e uma experiência de abertura de embalagem que reforça o valor percebido da compra.</p>
+      <div class="phase-meta">
+        <span class="meta-chip">Duração: <span>1–5 dias</span></span>
+        <span class="meta-chip">Emoção predominante: <span>Antecipação</span></span>
+        <span class="meta-chip">Canal principal: <span>Email / App</span></span>
+      </div>
+    </div>
+  </div>
+  <div class="touchpoints-grid fade-in">
+
+    <div class="tp-item">
+      <button class="tp-header" onclick="toggleTp(this)">
+        <div class="tp-icon">🚚</div>
+        <div class="tp-title-wrap">
+          <div class="tp-channel">Rastreamento</div>
+          <div class="tp-title">Acompanhamento em tempo real</div>
+        </div>
+        <svg class="tp-arrow" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="tp-body">
+        <div class="tp-content">
+          <p>A Zara oferece rastreamento de encomenda em tempo real através da app, com notificações push em cada etapa (expedido, em trânsito, próximo, entregue). Esta transparência logística reduz a ansiedade pós-compra e o volume de contactos de apoio ao cliente. O cliente sente controlo sobre a encomenda mesmo sem poder agir sobre ela.</p>
+          <div class="tp-tags">
+            <span class="tp-tag">Real-time tracking</span>
+            <span class="tp-tag">Push notifications</span>
+            <span class="tp-tag">Reduz ansiedade</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tp-item">
+      <button class="tp-header" onclick="toggleTp(this)">
+        <div class="tp-icon">📬</div>
+        <div class="tp-title-wrap">
+          <div class="tp-channel">Click & Collect</div>
+          <div class="tp-title">Notificação de disponibilidade em loja</div>
+        </div>
+        <svg class="tp-arrow" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="tp-body">
+        <div class="tp-content">
+          <p>Quando a encomenda click & collect está disponível para levantamento, o cliente recebe SMS e email com código QR de levantamento. Em loja, a zona de click & collect tem fila separada e processo rápido. Esta opção tem a vantagem adicional de trazer o cliente à loja, onde pode descobrir novas peças — convertendo uma entrega num novo ciclo de browsing.</p>
+          <div class="tp-tags">
+            <span class="tp-tag">QR code</span>
+            <span class="tp-tag">Fila prioritária</span>
+            <span class="tp-tag">Visita à loja</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tp-item">
+      <button class="tp-header" onclick="toggleTp(this)">
+        <div class="tp-icon">📦</div>
+        <div class="tp-title-wrap">
+          <div class="tp-channel">Unboxing</div>
+          <div class="tp-title">Experiência de abertura da embalagem</div>
+        </div>
+        <svg class="tp-arrow" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="tp-body">
+        <div class="tp-content">
+          <p>A caixa de entrega da Zara é funcional e reconhecível — o papel de embrulho interno, a apresentação das peças dobradas e a inclusão do talão de devolução criam uma experiência de abertura positiva. O unboxing da Zara é frequentemente filmado e partilhado nas redes sociais, gerando conteúdo orgânico de marca gratuito com alcance significativo.</p>
+          <div class="tp-tags">
+            <span class="tp-tag">Packaging experience</span>
+            <span class="tp-tag">UGC unboxing</span>
+            <span class="tp-tag">Momento de alegria</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tp-item">
+      <button class="tp-header" onclick="toggleTp(this)">
+        <div class="tp-icon">⚠️</div>
+        <div class="tp-title-wrap">
+          <div class="tp-channel">Problema de Entrega</div>
+          <div class="tp-title">Gestão de atraso ou falha</div>
+        </div>
+        <svg class="tp-arrow" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="tp-body">
+        <div class="tp-content">
+          <p>Quando ocorre um atraso ou falha de entrega, a Zara comunica proativamente por email e SMS, oferecendo nova data estimada ou opções alternativas. A resolução rápida de problemas de entrega é crítica — estudos mostram que a forma como uma empresa resolve problemas tem mais impacto na fidelização do que a ausência de problemas. O apoio omnicanal (chat, email, telefone, loja) cobre todos os perfis de cliente.</p>
+          <div class="tp-tags">
+            <span class="tp-tag">Comunicação proativa</span>
+            <span class="tp-tag">Resolução rápida</span>
+            <span class="tp-tag">Momento da verdade</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tp-item">
+      <button class="tp-header" onclick="toggleTp(this)">
+        <div class="tp-icon">🔁</div>
+        <div class="tp-title-wrap">
+          <div class="tp-channel">Troca em Loja</div>
+          <div class="tp-title">Devolução online em ponto físico</div>
+        </div>
+        <svg class="tp-arrow" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="tp-body">
+        <div class="tp-content">
+          <p>A Zara permite devolver encomendas online em qualquer loja física, sem custo adicional — uma integração omnicanal que simplifica o processo para o cliente e aproveita para trazer tráfego à loja. No ato da devolução, o assistente pode sugerir alternativas ou tamanhos diferentes, transformando uma devolução numa nova venda.</p>
+          <div class="tp-tags">
+            <span class="tp-tag">Omnicanal</span>
+            <span class="tp-tag">Zero custo devolução</span>
+            <span class="tp-tag">Conversão na troca</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tp-item">
+      <button class="tp-header" onclick="toggleTp(this)">
+        <div class="tp-icon">📱</div>
+        <div class="tp-title-wrap">
+          <div class="tp-channel">App — Histórico</div>
+          <div class="tp-title">Registo de compras na app</div>
+        </div>
+        <svg class="tp-arrow" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="tp-body">
+        <div class="tp-content">
+          <p>O histórico de compras na app permite ao cliente consultar pedidos anteriores, iniciar devoluções, repetir pedidos ou encontrar referências de peças já compradas. Este registo digital substitui a necessidade de guardar talões físicos e facilita o serviço pós-venda. A Zara usa estes dados para personalizar recomendações de produto nas visitas seguintes.</p>
+          <div class="tp-tags">
+            <span class="tp-tag">Histórico digital</span>
+            <span class="tp-tag">Devolução self-service</span>
+            <span class="tp-tag">Dados comportamentais</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tp-item">
+      <button class="tp-header" onclick="toggleTp(this)">
+        <div class="tp-icon">🌱</div>
+        <div class="tp-title-wrap">
+          <div class="tp-channel">Sustentabilidade</div>
+          <div class="tp-title">Informação ambiental na entrega</div>
+        </div>
+        <svg class="tp-arrow" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="tp-body">
+        <div class="tp-content">
+          <p>A embalagem de entrega da Zara inclui informação sobre os programas de sustentabilidade da marca — Join Life para peças eco, embalagens recicladas, caixas de cartão certificado. O programa de recolha de roupa usada nas lojas é comunicado no interior da embalagem. Para o segmento consciente, estas mensagens têm impacto positivo na perceção de marca.</p>
+          <div class="tp-tags">
+            <span class="tp-tag">Join Life</span>
+            <span class="tp-tag">Embalagem reciclada</span>
+            <span class="tp-tag">Recolha de roupa</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- PHASE 6: UTILIZAÇÃO -->
+<section id="phase-6" class="phase-section" data-phase="6" style="--current: var(--p6)">
+  <div class="phase-header fade-in">
+    <div class="phase-num">06</div>
+    <div class="phase-info">
+      <div class="phase-tag">Fase 6 · Utilização</div>
+      <h2 class="phase-name">A Vida com a <em>Peça</em></h2>
+      <p class="phase-desc">O cliente usa a peça no dia-a-dia e constrói a sua relação com ela — e com a marca. Esta fase é crítica para a satisfação pós-compra, a avaliação de qualidade real e a partilha social que alimenta novas jornadas de outros clientes.</p>
+      <div class="phase-meta">
+        <span class="meta-chip">Duração: <span>semanas a meses</span></span>
+        <span class="meta-chip">Emoção predominante: <span>Satisfação / Validação</span></span>
+        <span class="meta-chip">Canal principal: <span>Produto + Redes Sociais</span></span>
+      </div>
+    </div>
+  </div>
+  <div class="touchpoints-grid fade-in">
+
+    <div class="tp-item">
+      <button class="tp-header" onclick="toggleTp(this)">
+        <div class="tp-icon">✨</div>
+        <div class="tp-title-wrap">
+          <div class="tp-channel">Produto em Uso</div>
+          <div class="tp-title">Qualidade e durabilidade reais</div>
+        </div>
+        <svg class="tp-arrow" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="tp-body">
+        <div class="tp-content">
+          <p>A perceção de qualidade durante o uso é o momento da verdade definitivo — e historicamente o ponto fraco da Zara. A marca tem investido na melhoria de materiais através da linha Join Life e no aumento de peças de maior qualidade de acabamento. A gestão da expectativa é crucial: posicionada como fast fashion de qualidade-preço, a durabilidade razoável é aceitável para o target.</p>
+          <div class="tp-tags">
+            <span class="tp-tag">Momento da verdade</span>
+            <span class="tp-tag">Qualidade percebida</span>
+            <span class="tp-tag">Join Life</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tp-item">
+      <button class="tp-header" onclick="toggleTp(this)">
+        <div class="tp-icon">📸</div>
+        <div class="tp-title-wrap">
+          <div class="tp-channel">Partilha Social</div>
+          <div class="tp-title">OOTD e conteúdo gerado pelo utilizador</div>
+        </div>
+        <svg class="tp-arrow" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="tp-body">
+        <div class="tp-content">
+          <p>Milhões de posts OOTD ("Outfit of the Day") com peças Zara são publicados diariamente — #zara tem mais de 50M de posts no Instagram. Este conteúdo gerado pelo utilizador é o motor mais poderoso de marketing da marca, apresentando as peças em contextos reais e autenticos a uma audiência de alta confiança. A Zara não precisa de pagar por este alcance.</p>
+          <div class="tp-tags">
+            <span class="tp-tag">#zara 50M posts</span>
+            <span class="tp-tag">OOTD</span>
+            <span class="tp-tag">Marketing gratuito</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tp-item">
+      <button class="tp-header" onclick="toggleTp(this)">
+        <div class="tp-icon">⭐</div>
+        <div class="tp-title-wrap">
+          <div class="tp-channel">Avaliação Post-compra</div>
+          <div class="tp-title">Pedido de review pela marca</div>
+        </div>
+        <svg class="tp-arrow" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="tp-body">
+        <div class="tp-content">
+          <p>A Zara envia email de pedido de avaliação alguns dias após a entrega, quando o cliente já usou a peça. Este feedback alimenta as avaliações visíveis na app e no site, criando um ciclo virtuoso de prova social. As avaliações negativas são tratadas como sinal de qualidade de produto — peças com avaliações consistentemente baixas são descontinuadas mais rapidamente.</p>
+          <div class="tp-tags">
+            <span class="tp-tag">Post-purchase email</span>
+            <span class="tp-tag">Feedback loop</span>
+            <span class="tp-tag">Qualidade de produto</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tp-item">
+      <button class="tp-header" onclick="toggleTp(this)">
+        <div class="tp-icon">🎨</div>
+        <div class="tp-title-wrap">
+          <div class="tp-channel">Inspiração de Styling</div>
+          <div class="tp-title">Conteúdo sobre como usar a peça</div>
+        </div>
+        <svg class="tp-arrow" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="tp-body">
+        <div class="tp-content">
+          <p>Após a compra, a Zara continua a envolver o cliente com conteúdo de styling — "como usar o casaco que compraste" ou "5 looks com a peça X". Este conteúdo pós-compra aumenta a satisfação (o cliente descobre formas novas de usar a peça) e mantém o engagement com a marca durante a fase de utilização, preparando o terreno para a próxima compra.</p>
+          <div class="tp-tags">
+            <span class="tp-tag">Post-purchase content</span>
+            <span class="tp-tag">Styling tips</span>
+            <span class="tp-tag">Engagement</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tp-item">
+      <button class="tp-header" onclick="toggleTp(this)">
+        <div class="tp-icon">🔧</div>
+        <div class="tp-title-wrap">
+          <div class="tp-channel">Apoio ao Cliente</div>
+          <div class="tp-title">Resolução de problemas pós-compra</div>
+        </div>
+        <svg class="tp-arrow" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="tp-body">
+        <div class="tp-content">
+          <p>O serviço de apoio ao cliente da Zara é acessível por chat online, email e telefone, com tempos de resposta que variam entre imediato (chat) e 24-48h (email). A qualidade do serviço prestado neste ponto tem impacto direto na fidelização — uma resolução empática e rápida de um problema pode reverter uma experiência negativa em positiva e fidelizar o cliente.</p>
+          <div class="tp-tags">
+            <span class="tp-tag">Omnicanal</span>
+            <span class="tp-tag">Resolução empática</span>
+            <span class="tp-tag">Retenção</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tp-item">
+      <button class="tp-header" onclick="toggleTp(this)">
+        <div class="tp-icon">♻️</div>
+        <div class="tp-title-wrap">
+          <div class="tp-channel">Moda Circular</div>
+          <div class="tp-title">Programa de recolha de roupa</div>
+        </div>
+        <svg class="tp-arrow" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="tp-body">
+        <div class="tp-content">
+          <p>Quando uma peça termina o seu ciclo de vida, a Zara tem contentores de recolha de roupa usada em todas as lojas (qualquer marca, não só Zara). Esta iniciativa de economia circular posiciona a marca positivamente junto do consumidor consciente e aumenta a frequência de visitas à loja — cada visita para entregar roupa usada é uma oportunidade de nova compra.</p>
+          <div class="tp-tags">
+            <span class="tp-tag">Economia circular</span>
+            <span class="tp-tag">Qualquer marca</span>
+            <span class="tp-tag">Visita à loja</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tp-item">
+      <button class="tp-header" onclick="toggleTp(this)">
+        <div class="tp-icon">👀</div>
+        <div class="tp-title-wrap">
+          <div class="tp-channel">Validação Social</div>
+          <div class="tp-title">Reconhecimento público da peça</div>
+        </div>
+        <svg class="tp-arrow" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="tp-body">
+        <div class="tp-content">
+          <p>Alguém reconhece e elogia a peça — "isso é lindo, onde comprastes?" — é um dos momentos mais poderosos de validação da decisão de compra. Esta experiência gera satisfação elevada e reforça a identidade de marca do cliente com a Zara. O efeito bola de neve de recomendações pessoais é inestimável e impossível de replicar com publicidade paga.</p>
+          <div class="tp-tags">
+            <span class="tp-tag">Validação externa</span>
+            <span class="tp-tag">Identidade de marca</span>
+            <span class="tp-tag">Recomendação natural</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- PHASE 7: FIDELIZAÇÃO -->
+<section id="phase-7" class="phase-section" data-phase="7" style="--current: var(--p7)">
+  <div class="phase-header fade-in">
+    <div class="phase-num">07</div>
+    <div class="phase-info">
+      <div class="phase-tag">Fase 7 · Fidelização</div>
+      <h2 class="phase-name">O Cliente que <em>Volta Sempre</em></h2>
+      <p class="phase-desc">O cliente satisfeito inicia um novo ciclo — visita a Zara regularmente, recomenda a amigos e torna-se embaixador informal da marca. A fidelização na Zara não é gerida por um programa de pontos tradicional, mas pela adição constante de novidade e pela identidade que a marca representa.</p>
+      <div class="phase-meta">
+        <span class="meta-chip">Duração: <span>meses a anos</span></span>
+        <span class="meta-chip">Emoção predominante: <span>Pertença / Hábito</span></span>
+        <span class="meta-chip">Canal principal: <span>App + Loja</span></span>
+      </div>
+    </div>
+  </div>
+  <div class="touchpoints-grid fade-in">
+
+    <div class="tp-item">
+      <button class="tp-header" onclick="toggleTp(this)">
+        <div class="tp-icon">🔄</div>
+        <div class="tp-title-wrap">
+          <div class="tp-channel">Frequência de Novidade</div>
+          <div class="tp-title">Novas coleções semanais</div>
+        </div>
+        <svg class="tp-arrow" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="tp-body">
+        <div class="tp-content">
+          <p>O motor de fidelização mais poderoso da Zara é a novidade constante — novas peças chegam às lojas e ao site 2x por semana, em contraste com as 2-4 coleções anuais dos concorrentes tradicionais. Este ritmo cria um hábito de visita regular: "preciso de ver o que é novo na Zara". Um cliente fidelizado visita em média 17x por ano vs. 4x nos concorrentes.</p>
+          <div class="tp-tags">
+            <span class="tp-tag">2x/semana novidades</span>
+            <span class="tp-tag">17 visitas/ano</span>
+            <span class="tp-tag">Hábito</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tp-item">
+      <button class="tp-header" onclick="toggleTp(this)">
+        <div class="tp-icon">📲</div>
+        <div class="tp-title-wrap">
+          <div class="tp-channel">App — Engagement</div>
+          <div class="tp-title">Notificações personalizadas</div>
+        </div>
+        <svg class="tp-arrow" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="tp-body">
+        <div class="tp-content">
+          <p>A app da Zara usa dados de compras anteriores, wishlist e comportamento de navegação para personalizar as notificações push — "chegou uma peça similar ao que guardaste", "nova chegada na categoria que mais compraste". Esta personalização aumenta a relevância das comunicações e reduz a fadiga de notificações. A app é o canal de fidelização digital mais importante da marca.</p>
+          <div class="tp-tags">
+            <span class="tp-tag">Personalização</span>
+            <span class="tp-tag">Behavioral data</span>
+            <span class="tp-tag">Relevância</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tp-item">
+      <button class="tp-header" onclick="toggleTp(this)">
+        <div class="tp-icon">🌍</div>
+        <div class="tp-title-wrap">
+          <div class="tp-channel">Presença Global</div>
+          <div class="tp-title">Experiência consistente em viagem</div>
+        </div>
+        <svg class="tp-arrow" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="tp-body">
+        <div class="tp-content">
+          <p>A Zara está presente em 96 países, o que significa que o cliente fidelizado encontra a marca em qualquer cidade que visite. Esta omnipresença global cria uma sensação de "casa longe de casa" e reforça a identidade cosmopolita da marca. Visitar a loja Zara numa nova cidade é uma atividade turística para muitos clientes fidelizados.</p>
+          <div class="tp-tags">
+            <span class="tp-tag">96 países</span>
+            <span class="tp-tag">Experiência global</span>
+            <span class="tp-tag">Turismo de moda</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tp-item">
+      <button class="tp-header" onclick="toggleTp(this)">
+        <div class="tp-icon">👑</div>
+        <div class="tp-title-wrap">
+          <div class="tp-channel">Identidade de Marca</div>
+          <div class="tp-title">Zara como parte do estilo pessoal</div>
+        </div>
+        <svg class="tp-arrow" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="tp-body">
+        <div class="tp-content">
+          <p>Para o cliente mais fidelizado, a Zara não é apenas uma loja — é parte da sua identidade de estilo. "Sou uma pessoa que veste Zara" comunica uma posição no mundo: moderna, acessível, com sentido de moda. Esta identificação emocional com a marca é o nível mais alto de fidelização e é extremamente resistente à concorrência de preço.</p>
+          <div class="tp-tags">
+            <span class="tp-tag">Brand identity</span>
+            <span class="tp-tag">Identificação emocional</span>
+            <span class="tp-tag">Resistência à concorrência</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tp-item">
+      <button class="tp-header" onclick="toggleTp(this)">
+        <div class="tp-icon">🎫</div>
+        <div class="tp-title-wrap">
+          <div class="tp-channel">Acesso Antecipado</div>
+          <div class="tp-title">Preview de coleções e saldos</div>
+        </div>
+        <svg class="tp-arrow" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="tp-body">
+        <div class="tp-content">
+          <p>Clientes registados na app têm acesso antecipado ao saldo online — 24 a 48 horas antes de este estar disponível ao público geral. Para o cliente fidelizado com alto interesse em saldo, este benefício é um incentivo poderoso ao login e à fidelização com a plataforma digital. A marca consegue assim converter a fidelização digital em vantagem competitiva percebida.</p>
+          <div class="tp-tags">
+            <span class="tp-tag">Early access</span>
+            <span class="tp-tag">Saldo antecipado</span>
+            <span class="tp-tag">Benefício exclusivo</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tp-item">
+      <button class="tp-header" onclick="toggleTp(this)">
+        <div class="tp-icon">💌</div>
+        <div class="tp-title-wrap">
+          <div class="tp-channel">Comunicação CRM</div>
+          <div class="tp-title">Newsletter e comunicação personalizada</div>
+        </div>
+        <svg class="tp-arrow" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="tp-body">
+        <div class="tp-content">
+          <p>A comunicação de email da Zara é visualmente impecável e editorialmente curada — cada newsletter é uma mini-campanha fotográfica que inspira mais do que promove. A frequência é calibrada para não gerar fadiga, com segmentação por comportamento de compra. Clientes que não compram há mais de 90 dias recebem campanhas de reativação com peças alinhadas ao seu histórico.</p>
+          <div class="tp-tags">
+            <span class="tp-tag">Editorial newsletter</span>
+            <span class="tp-tag">Segmentação CRM</span>
+            <span class="tp-tag">Reativação</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tp-item">
+      <button class="tp-header" onclick="toggleTp(this)">
+        <div class="tp-icon">🗣️</div>
+        <div class="tp-title-wrap">
+          <div class="tp-channel">Recomendação</div>
+          <div class="tp-title">Advocacy orgânico a família e amigos</div>
+        </div>
+        <svg class="tp-arrow" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="tp-body">
+        <div class="tp-content">
+          <p>O cliente fidelizado torna-se advocado orgânico — recomenda a Zara a amigos e família, partilha peças nas redes sociais, etiqueta a marca nos seus posts. Este advocacy fecha o círculo da jornada, alimentando a fase de Necessidade de outros clientes e gerando novas jornadas. O Net Promoter Score da Zara é consistentemente positivo para o segmento de clientes recorrentes.</p>
+          <div class="tp-tags">
+            <span class="tp-tag">Brand advocacy</span>
+            <span class="tp-tag">NPS positivo</span>
+            <span class="tp-tag">Ciclo virtuoso</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- MAPA DA JORNADA -->
+<section id="mapa">
+  <div class="mapa-inner">
+    <p class="section-eyebrow">Visão Global</p>
+    <h2 class="section-title">Mapa da Jornada</h2>
+    <p class="section-sub">Uma síntese das sete fases — canais principais, emoções dominantes e métricas de referência para cada etapa da experiência Zara.</p>
+    <div class="map-table-wrap">
+      <table class="map-table">
+        <thead>
+          <tr>
+            <th>Fase</th>
+            <th>Emoção</th>
+            <th>Canal Dominante</th>
+            <th>Objetivo da Marca</th>
+            <th>Duração Típica</th>
+            <th>Risco Principal</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="map-phase-cell" style="color:var(--p1)">01 · Necessidade</span></td>
+            <td>Curiosidade latente</td>
+            <td>Redes sociais, loja</td>
+            <td>Criar consciência e desejo</td>
+            <td>1–7 dias</td>
+            <td>Invisibilidade perante concorrentes</td>
+          </tr>
+          <tr>
+            <td><span class="map-phase-cell" style="color:var(--p2)">02 · Orientação</span></td>
+            <td>Excitação exploratória</td>
+            <td>App, website, YouTube</td>
+            <td>Maximizar tempo de exposição</td>
+            <td>1–3 dias</td>
+            <td>Perda para concorrente durante pesquisa</td>
+          </tr>
+          <tr>
+            <td><span class="map-phase-cell" style="color:var(--p3)">03 · Consideração</span></td>
+            <td>Ansiedade / Desejo</td>
+            <td>App + Loja física</td>
+            <td>Eliminar barreiras de decisão</td>
+            <td>Horas a 2 dias</td>
+            <td>Hesitação = abandono</td>
+          </tr>
+          <tr>
+            <td><span class="map-phase-cell" style="color:var(--p4)">04 · Decisão</span></td>
+            <td>Excitação / Alívio</td>
+            <td>App checkout / Caixa</td>
+            <td>Converter com mínima fricção</td>
+            <td>Minutos</td>
+            <td>Abandono de cesto</td>
+          </tr>
+          <tr>
+            <td><span class="map-phase-cell" style="color:var(--p5)">05 · Entrega</span></td>
+            <td>Antecipação</td>
+            <td>Email / App</td>
+            <td>Gerir expectativas, encantar</td>
+            <td>1–5 dias</td>
+            <td>Atraso ou falha logística</td>
+          </tr>
+          <tr>
+            <td><span class="map-phase-cell" style="color:var(--p6)">06 · Utilização</span></td>
+            <td>Satisfação / Validação</td>
+            <td>Produto + Social</td>
+            <td>Gerar satisfação e advocacy</td>
+            <td>Semanas a meses</td>
+            <td>Qualidade abaixo da expectativa</td>
+          </tr>
+          <tr>
+            <td><span class="map-phase-cell" style="color:var(--p7)">07 · Fidelização</span></td>
+            <td>Pertença / Hábito</td>
+            <td>App + Loja + CRM</td>
+            <td>Criar hábito e advocacy</td>
+            <td>Meses a anos</td>
+            <td>Fadiga de marca</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- CONCLUSÕES -->
+<section id="conclusoes">
+  <div class="conclusoes-inner">
+    <p class="section-eyebrow">Análise Estratégica</p>
+    <h2 class="section-title">Quatro Insights Fundamentais</h2>
+    <p class="section-sub">As conclusões que a jornada do cliente Zara revela sobre o modelo de negócio e a estratégia competitiva da marca.</p>
+    <div class="insights-grid">
+
+      <div class="insight-card" style="--accent: var(--p1)">
+        <div class="insight-num">01</div>
+        <h3 class="insight-title">A Escassez Como Motor de Decisão</h3>
+        <p class="insight-body">O modelo de stock limitado sem reabastecimento não é uma limitação operacional — é uma estratégia de conversão deliberada. A escassez real gera urgência genuína que acelera o ciclo de decisão e aumenta o desejo percebido do produto. Cada peça tem valor de raridade incorporado.</p>
+      </div>
+
+      <div class="insight-card" style="--accent: var(--p2)">
+        <div class="insight-num">02</div>
+        <h3 class="insight-title">A Novidade Como Mecanismo de Hábito</h3>
+        <p class="insight-body">A cadência de duas coleções semanais transforma a visita à Zara num hábito comportamental, não numa decisão racional. O cliente visita 17x/ano por antecipação de novidade — um ciclo de fidelização mais poderoso que qualquer programa de pontos, porque é intrínseco e não transacional.</p>
+      </div>
+
+      <div class="insight-card" style="--accent: var(--p3)">
+        <div class="insight-num">03</div>
+        <h3 class="insight-title">O Omnicanal Sem Fricção</h3>
+        <p class="insight-body">A Zara eliminou as fronteiras entre loja física e digital de forma nativa — devoluções online em loja, click & collect, verificação de stock em tempo real, escanear peça na loja para comprar online. Esta fluidez omnicanal não é feature — é o produto em si, criando uma experiência que os concorrentes monopresença não conseguem replicar.</p>
+      </div>
+
+      <div class="insight-card" style="--accent: var(--p4)">
+        <div class="insight-num">04</div>
+        <h3 class="insight-title">UGC Como Pilar de Marketing</h3>
+        <p class="insight-body">Com mais de 50 milhões de posts #zara no Instagram, a Zara opera um dos maiores motores de marketing não pago do mundo da moda. A marca posiciona-se como aspiracional o suficiente para ser fotografada e acessível o suficiente para ser usada — o equilíbrio perfeito para gerar conteúdo orgânico em escala industrial.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>Análise elaborada sobre <strong>Zara · Grupo Inditex</strong> · Jornada do Cliente · 7 Fases · 49 Pontos de Contacto</p>
+  <p style="margin-top:0.5rem; opacity:0.5;">Estudo académico e editorial · Todos os dados são de domínio público</p>
+</footer>
+
+<script>
+// ─── PHASE COLORS ───────────────────────────────────────────────
+const PHASE_COLORS = {
+  1: '#c4a882', 2: '#7ab8c4', 3: '#9b8ec4',
+  4: '#c47a7a', 5: '#7ac47a', 6: '#c4b87a', 7: '#c47aab'
+};
+
+// ─── PROGRESS BAR ───────────────────────────────────────────────
+const progressBar = document.getElementById('progress-bar');
+function updateProgress() {
+  const scrollTop = window.scrollY;
+  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+  const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+  progressBar.style.width = pct + '%';
+}
+
+// ─── ACTIVE PHASE DETECTION ─────────────────────────────────────
+const phaseSections = document.querySelectorAll('[data-phase]');
+const phaseBtns = document.querySelectorAll('.phase-btn');
+
+function getActivePhase() {
+  let active = 1;
+  const mid = window.innerHeight * 0.4;
+  phaseSections.forEach(sec => {
+    const rect = sec.getBoundingClientRect();
+    if (rect.top <= mid) active = parseInt(sec.dataset.phase);
+  });
+  return active;
+}
+
+function setActivePhase(n) {
+  const color = PHASE_COLORS[n] || PHASE_COLORS[1];
+  document.documentElement.style.setProperty('--current', color);
+  progressBar.style.background = color;
+  phaseBtns.forEach(btn => {
+    btn.classList.toggle('active', parseInt(btn.dataset.phase) === n);
+  });
+}
+
+let lastPhase = 1;
+function onScroll() {
+  updateProgress();
+  const phase = getActivePhase();
+  if (phase !== lastPhase) {
+    lastPhase = phase;
+    setActivePhase(phase);
+  }
+}
+window.addEventListener('scroll', onScroll, { passive: true });
+
+// ─── SCROLL TO PHASE ────────────────────────────────────────────
+function scrollToPhase(n) {
+  const el = document.getElementById('phase-' + n);
+  if (el) {
+    const navH = document.getElementById('phase-nav').offsetHeight;
+    const top = el.getBoundingClientRect().top + window.scrollY - navH - 24;
+    window.scrollTo({ top, behavior: 'smooth' });
+  }
+}
+
+// ─── ACCORDION ──────────────────────────────────────────────────
+function toggleTp(btn) {
+  const item = btn.closest('.tp-item');
+  const isOpen = item.classList.contains('open');
+  // Close siblings in same grid
+  const grid = item.closest('.touchpoints-grid');
+  if (grid) {
+    grid.querySelectorAll('.tp-item.open').forEach(i => {
+      if (i !== item) i.classList.remove('open');
+    });
+  }
+  item.classList.toggle('open', !isOpen);
+}
+
+// ─── FADE IN ON SCROLL ──────────────────────────────────────────
+const fadeEls = document.querySelectorAll('.fade-in');
+const fadeObs = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+      fadeObs.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+fadeEls.forEach(el => fadeObs.observe(el));
+
+// ─── ANIMATED COUNTERS ──────────────────────────────────────────
+function countUp(el, target, duration) {
+  const start = performance.now();
+  function step(now) {
+    const elapsed = now - start;
+    const progress = Math.min(elapsed / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    el.textContent = Math.round(eased * target);
+    if (progress < 1) requestAnimationFrame(step);
+    else el.textContent = target;
+  }
+  requestAnimationFrame(step);
+}
+
+const statNums = document.querySelectorAll('[data-count]');
+const statObs = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      countUp(e.target, parseInt(e.target.dataset.count), 1800);
+      statObs.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.5 });
+statNums.forEach(el => statObs.observe(el));
+</script>
+</body>
+</html>
